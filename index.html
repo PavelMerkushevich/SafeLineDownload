@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeLine — защита от телефонных мошенников для Android</title>
+  <meta
+    name="description"
+    content="SafeLine предупреждает о звонках мошенников до ответа и анализирует разговор прямо на телефоне без интернета. Скачать APK для Android."
+  />
+  <meta name="theme-color" content="#0B6B8F" />
+  <style>
+    :root {
+      --grad-bg: linear-gradient(155deg, #8FEDEE 0%, #8FF5B8 100%);
+      --grad-accent: linear-gradient(135deg, #00DCCB 0%, #00F59A 100%);
+      --brand: #0B6B8F;
+      --brand-dark: #074E6B;
+      --ink: #063042;
+      --muted: #3A5A68;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(255, 255, 255, 0.65);
+      --ok: #1E8E3E;
+      --warn: #E68A00;
+      --danger: #D93025;
+      --shadow: 0 18px 45px rgba(6, 48, 66, 0.12);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--grad-bg);
+      background-attachment: fixed;
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Навигация */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.52);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--brand);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(11, 107, 143, 0.28);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .nav-links a:hover {
+      color: var(--brand);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      border: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      padding: 15px 28px;
+      font-size: 17px;
+      box-shadow: 0 12px 26px rgba(11, 107, 143, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(11, 107, 143, 0.38);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--brand);
+      padding: 15px 24px;
+      font-size: 16px;
+      border: 1px solid rgba(11, 107, 143, 0.22);
+    }
+
+    .btn-secondary:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 10px 18px;
+      font-size: 14px;
+    }
+
+    /* Главный экран */
+    .hero {
+      padding: 52px 0 36px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--card-border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 18px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    h1 span {
+      color: var(--brand);
+    }
+
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Макет телефона */
+    .phone-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone {
+      width: 310px;
+      background: #0B2533;
+      border-radius: 38px;
+      padding: 12px;
+      box-shadow: 0 28px 60px rgba(6, 48, 66, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .phone-screen {
+      background: linear-gradient(170deg, #8FEDEE 0%, #8FF5B8 100%);
+      border-radius: 28px;
+      padding: 16px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .phone-notch {
+      width: 84px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(6, 48, 66, 0.2);
+      margin: 0 auto 4px;
+    }
+
+    .mock-alert {
+      background: var(--danger);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 24px rgba(217, 48, 37, 0.35);
+    }
+
+    .mock-alert-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .mock-alert-sub {
+      font-size: 12px;
+      opacity: 0.94;
+      line-height: 1.35;
+    }
+
+    .mock-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+
+    .mock-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    .mock-meter {
+      height: 8px;
+      border-radius: 99px;
+      background: #DFF3F3;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .mock-meter > span {
+      display: block;
+      height: 100%;
+      width: 74%;
+      background: var(--danger);
+      border-radius: 99px;
+    }
+
+    .mock-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mock-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: rgba(217, 48, 37, 0.12);
+      color: var(--danger);
+    }
+
+    .mock-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .mock-stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--brand);
+    }
+
+    .mock-stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Секции */
+    section {
+      padding: 28px 0;
+    }
+
+    .section-title {
+      font-size: clamp(24px, 3.2vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(11, 107, 143, 0.11);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    /* Шаги установки */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+
+    .step h4 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Примечание */
+    .notice {
+      background: rgba(255, 255, 255, 0.92);
+      border-left: 5px solid var(--brand);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .notice strong {
+      color: var(--brand);
+    }
+
+    .notice p {
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .notice p + p {
+      margin-top: 8px;
+    }
+
+    /* Приватность */
+    .privacy-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .privacy-item {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .privacy-item h4 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ok);
+      margin-bottom: 6px;
+    }
+
+    .privacy-item p {
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    /* Нижний CTA */
+    .cta-box {
+      background: var(--brand);
+      color: #ffffff;
+      border-radius: 30px;
+      padding: 34px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 22px 48px rgba(11, 107, 143, 0.34);
+    }
+
+    .cta-box h2 {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .cta-box p {
+      opacity: 0.9;
+      font-size: 15px;
+      max-width: 520px;
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: var(--brand);
+      padding: 15px 26px;
+      font-size: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .btn-white:hover {
+      background: #F1FFFD;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      padding: 32px 0 44px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--brand);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Адаптив */
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+      .grid-2,
+      .steps,
+      .privacy-list {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding-top: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.7 7.4 21.4 12 22.8C16.6 21.4 20 16.7 20 11.5V5.5L12 2Z" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M9 12.2L11.1 14.3L15.4 9.8" stroke="#8FF5B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        SafeLine
+      </a>
+      <nav class="nav-links" aria-label="Разделы">
+        <a href="#features">Возможности</a>
+        <a href="#install">Установка</a>
+        <a href="#privacy">Приватность</a>
+      </nav>
+      <a class="btn btn-primary btn-sm js-download" href="./SafeLine.apk" download>
+        Скачать APK
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Android 10+ · Работает офлайн
+          </div>
+          <h1>Защита от телефонных <span>мошенников</span> прямо на телефоне</h1>
+          <p class="lead">
+            SafeLine проверяет входящий номер ещё до того, как вы снимете трубку, и предупреждает о признаках обмана во время разговора — всё происходит локально, без отправки голоса на сервер.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary js-download" href="./SafeLine.apk" download>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3V15M12 15L7 10M12 15L17 10M4 20H20" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="js-download-label">Скачать SafeLine (.apk)</span>
+            </a>
+            <a class="btn btn-secondary" href="#install">Как установить</a>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-item" id="apk-version">Версия: актуальный APK</span>
+            <span class="meta-item" id="apk-size">Android 10 – 16</span>
+            <span class="meta-item">Бесплатно · Без регистрации</span>
+          </div>
+        </div>
+
+        <div class="phone-wrap" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+              <div class="mock-alert">
+                <div class="mock-alert-title">ОПАСНО: похоже на мошенников (34 б.)</div>
+                <div class="mock-alert-sub">
+                  Не называйте коды из СМС и данные карты. Положите трубку и сами перезвоните в банк.
+                </div>
+              </div>
+              <div class="mock-card">
+                <div class="mock-card-title">Анализ разговора · офлайн</div>
+                <div style="font-size: 12px; color: #3A5A68;">
+                  «…назовите код из СМС и переведите на безопасный счёт…»
+                </div>
+                <div class="mock-meter"><span></span></div>
+                <div class="mock-tags">
+                  <span class="mock-tag">Код из СМС +10</span>
+                  <span class="mock-tag">Безопасный счёт +10</span>
+                  <span class="mock-tag">Срочность +2</span>
+                </div>
+              </div>
+              <div class="mock-card">
+                <div class="mock-card-title">Защита входящих</div>
+                <div class="mock-stats">
+                  <div>
+                    <div class="mock-stat-num">12</div>
+                    <div class="mock-stat-lbl">Отклонено</div>
+                  </div>
+                  <div>
+                    <div class="mock-stat-num" style="color: #D93025;">4</div>
+                    <div class="mock-stat-lbl">Мошенников</div>
+                  </div>
+                  <div>
+                    <div class="mock-stat-num" style="color: #1E8E3E;">48</div>
+                    <div class="mock-stat-lbl">Проверено</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2 class="section-title">Что умеет SafeLine</h2>
+        <p class="section-sub">Простой и понятный интерфейс, созданный с заботой о пожилых пользователях и их близких.</p>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L4 5.5V11.5C4 16.7 7.4 21.4 12 22.8C16.6 21.4 20 16.7 20 11.5V5.5L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Проверка номера до ответа</h3>
+            <p>Сверяет входящий звонок с локальной базой мошенников и личным чёрным списком ещё до того, как вы ответите. Контакты из вашей телефонной книги защищены от случайной блокировки.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2"/>
+                <path d="M5 11C5 14.9 8.1 18 12 18C15.9 18 19 14.9 19 11M12 18V21M8 21H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Офлайн-анализ речи</h3>
+            <p>Распознаёт опасные схемы прямо на устройстве (Vosk): запросы кодов из СМС, данных карты, «безопасный счёт», «удалённый доступ» и давление на срочность. Интернет для анализа не нужен.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="12" rx="3" stroke="currentColor" stroke-width="2"/>
+                <path d="M7 20H17M12 16V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Плавающая панель поверх звонка</h3>
+            <p>Во время разговора аккуратно появляется сверху экрана, включает громкую связь, показывает уровень опасности и позволяет остановить анализ в одно нажатие кнопкой «Стоп».</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 8V12.5M12 16H12.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Журнал, советы и проверка текста</h3>
+            <p>Ведёт журнал проверенных звонков, каждый день показывает короткий совет по безопасности и помогает проверить подозрительный номер или пересказанный разговор прямо на главном экране.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="container">
+        <h2 class="section-title">Как установить за 2 минуты</h2>
+        <p class="section-sub">Приложение распространяется в виде APK-файла — магазин приложений не нужен.</p>
+
+        <div class="card">
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div>
+                <h4>Скачайте APK-файл</h4>
+                <p>Нажмите «Скачать SafeLine (.apk)» на телефоне и дождитесь завершения загрузки файла.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div>
+                <h4>Разрешите установку</h4>
+                <p>Откройте скачанный файл. Если Android спросит разрешение, включите «Разрешить установку из этого источника» и нажмите «Установить».</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div>
+                <h4>Выдайте разрешения</h4>
+                <p>Откройте SafeLine → «Разрешения» и включите определитель номера, микрофон, уведомления и показ поверх окон.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div>
+                <h4>Скачайте модель речи</h4>
+                <p>На вкладке «Защита» нажмите «Скачать модель» (~45 МБ) и при желании включите «Автозащиту звонков».</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice">
+          <p><strong>Для Android 13+ (ограниченные настройки):</strong> если переключатель «SafeLine: защита разговора» в «Специальных возможностях» неактивен, откройте «О приложении» → нажмите ⋮ в правом верхнем углу → «Разрешить ограниченные настройки».</p>
+          <p><strong>Для Xiaomi / Redmi / POCO (MIUI / HyperOS):</strong> рекомендуем включить «Автозапуск» и режим «Без ограничений» в настройках батареи, чтобы защита не выгружалась системой.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="container">
+        <h2 class="section-title">Приватность и честные ограничения</h2>
+        <p class="section-sub">Никакой скрытой работы — пользователь всегда видит, когда защита активна.</p>
+
+        <ul class="privacy-list">
+          <li class="privacy-item">
+            <h4>Звук не записывается</h4>
+            <p>Аудиопоток обрабатывается в оперативной памяти и сразу удаляется. Файлы записей разговоров на телефоне не создаются.</p>
+          </li>
+          <li class="privacy-item">
+            <h4>Ничего не уходит на сервер</h4>
+            <p>Распознавание речи и проверка фраз выполняются полностью офлайн на вашем устройстве. Текст разговора никуда не отправляется.</p>
+          </li>
+          <li class="privacy-item">
+            <h4>Только с громкой связью</h4>
+            <p>Android ограничивает сторонним приложениям доступ к линии звонка, поэтому анализ речи работает через микрофон на громкой связи и по вашему согласию.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <h2>Готовы попробовать SafeLine?</h2>
+            <p>Установите актуальную сборку на Android 10–16 и проверьте защиту на тестовом звонке.</p>
+          </div>
+          <a class="btn btn-white js-download" href="./SafeLine.apk" download>
+            <span class="js-download-label">Скачать SafeLine (.apk)</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      SafeLine · Защита от телефонных мошенников для Android
+      <span id="repo-link-wrap" style="display: none;">
+        · <a id="repo-link" href="#" target="_blank" rel="noopener">Исходный код и релизы на GitHub</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // При желании можно вписать прямую ссылку на APK вручную, например:
+      // const CUSTOM_APK_URL = "https://github.com/user/SafeLine/releases/latest/download/SafeLine.apk";
+      var CUSTOM_APK_URL = "";
+
+      var links = document.querySelectorAll(".js-download");
+      var labels = document.querySelectorAll(".js-download-label");
+      var versionEl = document.getElementById("apk-version");
+      var sizeEl = document.getElementById("apk-size");
+      var repoWrap = document.getElementById("repo-link-wrap");
+      var repoLink = document.getElementById("repo-link");
+
+      function setUrl(url, versionText, sizeText) {
+        links.forEach(function (a) {
+          a.href = url;
+        });
+        if (versionText) {
+          versionEl.textContent = "Версия: " + versionText;
+          labels.forEach(function (el) {
+            el.textContent = "Скачать SafeLine " + versionText + " (.apk)";
+          });
+        }
+        if (sizeText) {
+          sizeEl.textContent = "Размер: " + sizeText + " · Android 10+";
+        }
+      }
+
+      if (CUSTOM_APK_URL) {
+        setUrl(CUSTOM_APK_URL);
+        return;
+      }
+
+      // Автоопределение репозитория на GitHub Pages (https://<owner>.github.io/<repo>/).
+      var host = window.location.hostname;
+      if (!host.endsWith(".github.io")) return;
+
+      var owner = host.slice(0, -".github.io".length);
+      var repo = window.location.pathname.split("/").filter(Boolean)[0];
+      if (!owner || !repo) return;
+
+      repoLink.href = "https://github.com/" + owner + "/" + repo + "/releases";
+      repoWrap.style.display = "inline";
+
+      // Пробуем подтянуть последний GitHub Release с APK-файлом.
+      // Если релиза ещё нет, кнопка останется вести на ./SafeLine.apk.
+      fetch("https://api.github.com/repos/" + owner + "/" + repo + "/releases/latest")
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (release) {
+          if (!release || !Array.isArray(release.assets)) return;
+          var apk = release.assets.find(function (a) {
+            return typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk");
+          });
+          if (!apk || !apk.browser_download_url) return;
+          var mb = apk.size ? (apk.size / (1024 * 1024)).toFixed(1) + " МБ" : "";
+          setUrl(apk.browser_download_url, release.tag_name || "", mb);
+        })
+        .catch(function () {
+          // Оставляем запасную ссылку ./SafeLine.apk
+        });
+    })();
+  </script>
+</body>
+</html>
